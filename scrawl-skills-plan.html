@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마케터가 매일 쓰는 클로드 코드 스킬 3개</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel-2:#171b24; --line:#242938;
+  --ink:#eef1f6; --ink-2:#a7afc0; --ink-3:#6b7385;
+  --brand:#5b7cfa; --brand-soft:#1a2140;
+  --green:#33c48c; --green-soft:#0f2a22;
+  --orange:#e8a33d; --orange-soft:#2c2210;
+  --pink:#ec5f96; --pink-soft:#2b1420;
+  --code-bg:#0a0c11;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:840px;margin:0 auto;padding:64px 24px 100px}
+
+.hero{text-align:center;margin-bottom:56px}
+.hero h1{font-size:32px;letter-spacing:-.02em;margin:0 0 16px;line-height:1.35}
+.hero p{color:var(--ink-2);font-size:15.5px;max-width:620px;margin:0 auto;line-height:1.8}
+
+.section{
+  background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:26px 28px; margin-bottom:16px; display:flex; gap:18px;
+}
+.section .badge{
+  flex:0 0 40px; height:40px; border-radius:10px; background:var(--brand-soft);
+  color:var(--brand); display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px;
+}
+.section .body{flex:1; min-width:0}
+.section h2{font-size:18px; margin:2px 0 10px; letter-spacing:-.01em}
+.section p{margin:0 0 8px; color:var(--ink-2); font-size:14.5px}
+.section p:last-child{margin-bottom:0}
+.section b{color:var(--ink); font-weight:700}
+code{
+  background:var(--code-bg); border:1px solid var(--line); color:#8fd1ff;
+  padding:2px 7px; border-radius:6px; font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;
+}
+
+.divider{
+  display:flex; align-items:center; gap:14px; margin:40px 0 20px; color:var(--ink-3);
+  font-size:12.5px; font-weight:700; letter-spacing:.04em;
+}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.skill-card{
+  background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:26px 28px; margin-bottom:16px;
+}
+.skill-card .top{display:flex; align-items:flex-start; gap:14px; margin-bottom:14px}
+.skill-badge{
+  flex:0 0 40px; height:40px; border-radius:10px; background:var(--brand-soft);
+  color:var(--brand); display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px; margin-top:2px;
+}
+.skill-title-row{flex:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:6px}
+.skill-title-row .cmd{
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:17px; font-weight:700; color:var(--ink);
+}
+.tag{
+  display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px;
+  background:var(--green-soft); color:var(--green); white-space:nowrap;
+}
+.tag.mine{ background:var(--pink-soft); color:var(--pink); }
+.tag.gray{ background:#20242f; color:var(--ink-2); }
+.skill-card p{color:var(--ink-2); font-size:14.5px; margin:0 0 14px}
+.skill-card p b{color:var(--ink)}
+
+.figure{
+  background:var(--code-bg); border:1px solid var(--line); border-radius:12px;
+  padding:18px 16px; margin:0 0 16px;
+}
+.figure svg{ display:block; width:100%; height:auto; }
+.figure figcaption{ margin-top:12px; font-size:12px; color:var(--ink-3); text-align:center; }
+
+.outbox{
+  background:var(--code-bg); border:1px solid var(--line); border-radius:10px;
+  padding:12px 16px; font-size:13.5px; color:var(--ink-2); margin-bottom:10px;
+}
+.outbox b{color:var(--ink); font-weight:700}
+.gh{font-size:13.5px; color:var(--ink-3)}
+.gh a{color:#7fa8f6; text-decoration:none}
+.gh a:hover{text-decoration:underline}
+
+footer{margin-top:56px; padding-top:22px; border-top:1px solid var(--line); text-align:center; font-size:12.5px; color:var(--ink-3)}
+
+@media (max-width:560px){
+  .hero h1{font-size:25px}
+  .section, .skill-card{padding:20px}
+  .section{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>마케터가 매일 쓰는<br>클로드 코드 스킬 3개</h1>
+    <p>스킬은 매번 길게 설명할 필요 없이, 명령 한 줄로 반복 업무를 자동 처리하게 만든 규칙 파일입니다. 설치부터 실전 활용까지 A–Z 순서로 정리했습니다.</p>
+  </div>
+
+  <div class="section">
+    <div class="badge">A</div>
+    <div class="body">
+      <h2>스킬 개념 이해하기</h2>
+      <p>스킬은 “이 작업은 이 순서, 이 규칙대로 처리해줘”를 파일 하나에 미리 정의해 둔 것입니다. 채팅에서 스킬 이름만 부르면, 그 안에 정의된 절차가 자동으로 실행됩니다. 아래 3개는 마케팅 실무에 바로 쓸 수 있는 스킬입니다.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="badge">B</div>
+    <div class="body">
+      <h2>사용 전 확인 — 구독 요건</h2>
+      <p>클로드 코드는 <b>Claude Pro(월 $20)</b> 또는 <b>Claude Max</b> 구독이 있으면 바로 쓸 수 있습니다. 데스크탑 앱 자체는 무료로 설치되고, 구독 계정으로 로그인만 하면 됩니다.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="badge">C</div>
+    <div class="body">
+      <h2>설치 방법 — 터미널 또는 데스크탑 앱</h2>
+      <p><b>터미널(CLI):</b> <code>claude</code> 실행 후, 설치하려는 스킬의 GitHub 주소를 주고 “이 스킬 설치해줘”라고 요청하면 클로드가 알아서 <code>~/.claude/skills/</code> 폴더에 내려받아 인식까지 끝냅니다.</p>
+      <p><b>데스크탑 앱:</b> claude.ai/code 앱 채팅창에서 동일하게 GitHub 주소를 주고 설치를 요청하면 됩니다. 터미널 없이도 가능합니다.</p>
+      <p>설치 후 안 보이면 <code>~/.claude/skills/</code> 폴더 안에 <code>SKILL.md</code> 파일이 제대로 들어갔는지 확인하세요.</p>
+    </div>
+  </div>
+
+  <div class="divider">여기부터 스킬별 활용</div>
+
+  <!-- ============ D. competitor-ads ============ -->
+  <div class="skill-card">
+    <div class="top">
+      <div class="skill-badge">D</div>
+      <div class="skill-title-row">
+        <span class="cmd">/competitor-ads</span>
+        <span class="tag mine">직접 만든 커스텀 스킬</span>
+      </div>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="유료 광고와 오가닉을 분리 수집해 교차 분석하는 구조">
+        <g font-family="sans-serif">
+          <text x="380" y="22" text-anchor="middle" font-size="12.5" fill="#6b7385">두 축을 절대 섞지 않고 따로 수집 → 마지막에만 교차</text>
+
+          <!-- Track A -->
+          <rect x="24" y="42" width="316" height="118" rx="12" fill="#171b24" stroke="#2f3648"/>
+          <text x="44" y="68" font-size="13.5" font-weight="800" fill="#5b7cfa">TRACK A — 유료 광고</text>
+          <text x="44" y="92" font-size="12.5" fill="#a7afc0">Meta 광고 라이브러리 (로그인 불필요)</text>
+          <rect x="44" y="104" width="132" height="26" rx="7" fill="#1a2140"/>
+          <text x="110" y="121" text-anchor="middle" font-size="11.5" fill="#8fb0ff">집행 지속일수</text>
+          <rect x="184" y="104" width="132" height="26" rx="7" fill="#1a2140"/>
+          <text x="250" y="121" text-anchor="middle" font-size="11.5" fill="#8fb0ff">크리에이티브 변형수</text>
+          <text x="44" y="150" font-size="11.5" fill="#6b7385">돈을 걸고 있는 메시지 · 성과의 대리 지표</text>
+
+          <!-- Track B -->
+          <rect x="420" y="42" width="316" height="118" rx="12" fill="#171b24" stroke="#2f3648"/>
+          <text x="440" y="68" font-size="13.5" font-weight="800" fill="#33c48c">TRACK B — 오가닉</text>
+          <text x="440" y="92" font-size="12.5" fill="#a7afc0">유튜브 · 인스타그램 공식 계정</text>
+          <rect x="440" y="104" width="132" height="26" rx="7" fill="#0f2a22"/>
+          <text x="506" y="121" text-anchor="middle" font-size="11.5" fill="#5fdcae">조회·좋아요·댓글</text>
+          <rect x="580" y="104" width="132" height="26" rx="7" fill="#0f2a22"/>
+          <text x="646" y="121" text-anchor="middle" font-size="11.5" fill="#5fdcae">인게이지먼트율</text>
+          <text x="440" y="150" font-size="11.5" fill="#6b7385">팬에게 말하는 메시지 · 검증된 반응</text>
+
+          <!-- arrows -->
+          <path d="M182,166 L182,190 L380,190 L380,208" fill="none" stroke="#3a4256" stroke-width="2"/>
+          <path d="M578,166 L578,190 L380,190 L380,208" fill="none" stroke="#3a4256" stroke-width="2"/>
+          <polygon points="380,216 374,204 386,204" fill="#3a4256"/>
+
+          <!-- output -->
+          <rect x="150" y="222" width="460" height="56" rx="12" fill="#1a2140" stroke="#3d4d7d"/>
+          <text x="380" y="246" text-anchor="middle" font-size="14" font-weight="800" fill="#eef1f6">교차 분석 리포트</text>
+          <text x="380" y="266" text-anchor="middle" font-size="11.5" fill="#a7afc0">광고에만 있는 메시지 · 오가닉만 터진 소재 · 양쪽 공통 핵심 메시지</text>
+        </g>
+      </svg>
+      <figcaption>광고와 오가닉은 지표가 달라 같은 표에 섞으면 해석이 왜곡됩니다. 분리 수집 후 마지막에만 교차합니다.</figcaption>
+    </div>
+
+    <p>경쟁사의 <b>유료 광고</b>와 <b>오가닉 콘텐츠</b>를 각각 따로 수집해 벤치마킹 리포트를 만드는 스킬입니다. Meta 광고 라이브러리는 CPA·ROAS를 공개하지 않기 때문에, <b>집행 지속일수와 크리에이티브 변형 개수</b>를 성과의 대리 지표로 씁니다. 30일 이상 계속 돌고 있는 광고는 성과가 나쁘면 존재할 수 없다는 원리입니다. 오가닉은 조회수·인게이지먼트율로 실제 검증된 반응을 봅니다.</p>
+    <div class="outbox"><b>산출물</b> · 검증된 광고 소재 TOP N(🟢 등급) + 오가닉 상위 게시물 + 훅·CTA·포맷 교차 분석 + 원시 CSV 3종</div>
+    <div class="gh">API 키 없이 전량 웹 스크래핑으로 동작 · 로그인 불필요</div>
+  </div>
+
+  <!-- ============ E. video-ad-hook ============ -->
+  <div class="skill-card">
+    <div class="top">
+      <div class="skill-badge">E</div>
+      <div class="skill-title-row">
+        <span class="cmd">/video-ad-hook</span>
+        <span class="tag">설치형</span>
+      </div>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="영상을 프레임과 음성으로 쪼개 초반 3초 후킹을 분석하는 구조">
+        <g font-family="sans-serif">
+          <text x="380" y="20" text-anchor="middle" font-size="12.5" fill="#6b7385">영상을 시각·음성 두 갈래로 쪼개 첫 3초를 정밀 매핑</text>
+
+          <!-- timeline -->
+          <rect x="40" y="38" width="680" height="8" rx="4" fill="#242938"/>
+          <rect x="40" y="38" width="120" height="8" rx="4" fill="#ec5f96"/>
+          <text x="100" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ec5f96">0–3초 (후킹 구간)</text>
+          <text x="440" y="30" text-anchor="middle" font-size="11.5" fill="#6b7385">이후 전개</text>
+
+          <!-- frames row -->
+          <text x="40" y="76" font-size="12" font-weight="700" fill="#5b7cfa">① 시각 · ffmpeg 프레임 추출</text>
+          <g>
+            <rect x="40" y="86" width="34" height="46" rx="5" fill="#1a2140" stroke="#3d4d7d"/>
+            <rect x="80" y="86" width="34" height="46" rx="5" fill="#1a2140" stroke="#3d4d7d"/>
+            <rect x="120" y="86" width="34" height="46" rx="5" fill="#1a2140" stroke="#3d4d7d"/>
+            <rect x="160" y="86" width="34" height="46" rx="5" fill="#171b24" stroke="#2f3648"/>
+            <rect x="200" y="86" width="34" height="46" rx="5" fill="#171b24" stroke="#2f3648"/>
+            <rect x="240" y="86" width="34" height="46" rx="5" fill="#171b24" stroke="#2f3648"/>
+          </g>
+          <text x="290" y="114" font-size="11.5" fill="#6b7385">0–3초는 0.5초 간격, 이후 2초 간격</text>
+
+          <!-- audio row -->
+          <text x="40" y="162" font-size="12" font-weight="700" fill="#33c48c">② 음성 · faster-whisper (로컬·무료 STT)</text>
+          <g stroke="#33c48c" stroke-width="2.5" stroke-linecap="round">
+            <line x1="44" y1="188" x2="44" y2="204"/><line x1="54" y1="180" x2="54" y2="212"/>
+            <line x1="64" y1="186" x2="64" y2="206"/><line x1="74" y1="176" x2="74" y2="216"/>
+            <line x1="84" y1="184" x2="84" y2="208"/><line x1="94" y1="182" x2="94" y2="210"/>
+            <line x1="104" y1="190" x2="104" y2="202"/><line x1="114" y1="178" x2="114" y2="214"/>
+          </g>
+          <g stroke="#2f3648" stroke-width="2.5" stroke-linecap="round">
+            <line x1="130" y1="188" x2="130" y2="204"/><line x1="140" y1="184" x2="140" y2="208"/>
+            <line x1="150" y1="190" x2="150" y2="202"/><line x1="160" y1="182" x2="160" y2="210"/>
+            <line x1="170" y1="188" x2="170" y2="204"/><line x1="180" y1="186" x2="180" y2="206"/>
+            <line x1="190" y1="190" x2="190" y2="202"/>
+          </g>
+          <text x="215" y="200" font-size="11.5" fill="#6b7385">API 키 불필요 · 완전 오프라인</text>
+
+          <!-- arrow -->
+          <path d="M370,150 L440,150" fill="none" stroke="#3a4256" stroke-width="2"/>
+          <polygon points="448,150 436,144 436,156" fill="#3a4256"/>
+
+          <!-- 5 patterns -->
+          <text x="470" y="76" font-size="12" font-weight="700" fill="#e8a33d">③ 후킹 패턴 5종 자동 분류</text>
+          <g>
+            <rect x="470" y="88" width="112" height="26" rx="7" fill="#2c2210"/>
+            <text x="526" y="105" text-anchor="middle" font-size="11.5" fill="#f0b95f">질문</text>
+            <rect x="592" y="88" width="112" height="26" rx="7" fill="#2c2210"/>
+            <text x="648" y="105" text-anchor="middle" font-size="11.5" fill="#f0b95f">공감</text>
+            <rect x="470" y="120" width="112" height="26" rx="7" fill="#2c2210"/>
+            <text x="526" y="137" text-anchor="middle" font-size="11.5" fill="#f0b95f">충격</text>
+            <rect x="592" y="120" width="112" height="26" rx="7" fill="#2c2210"/>
+            <text x="648" y="137" text-anchor="middle" font-size="11.5" fill="#f0b95f">혜택</text>
+            <rect x="470" y="152" width="234" height="26" rx="7" fill="#2c2210"/>
+            <text x="587" y="169" text-anchor="middle" font-size="11.5" fill="#f0b95f">사회적 증거</text>
+          </g>
+
+          <!-- output -->
+          <rect x="150" y="238" width="460" height="48" rx="12" fill="#1a2140" stroke="#3d4d7d"/>
+          <text x="380" y="258" text-anchor="middle" font-size="13.5" font-weight="800" fill="#eef1f6">hook_rate · hold_rate와 매칭</text>
+          <text x="380" y="276" text-anchor="middle" font-size="11.5" fill="#a7afc0">상위 그룹 vs 하위 그룹의 첫 3초 차이 → 다음 제작 가설</text>
+        </g>
+      </svg>
+      <figcaption>Meta 기준 hook_rate는 “3초 이상 시청 / 노출”. 그래서 첫 3초를 0.5초 단위로 쪼개 봅니다.</figcaption>
+    </div>
+
+    <p>Meta·틱톡·유튜브쇼츠 영상 광고(.mp4)를 <b>프레임과 음성 단위로 뜯어</b> 초반 3초 후킹을 분석하는 스킬입니다. ffmpeg으로 프레임을 뽑고 faster-whisper로 멘트를 텍스트화한 뒤, “어떤 멘트와 어떤 장면이 동시에 나왔는가”를 매핑합니다. 후킹 방식을 5가지 패턴으로 자동 분류하고, hook_rate·hold_rate를 함께 넣으면 <b>어떤 후킹이 성과로 이어졌는지</b>까지 연결해 인사이트를 뽑아줍니다.</p>
+    <div class="outbox"><b>산출물</b> · 후킹 패턴 분류 + 프레임별 장면 묘사 + 스크립트 전문 + 상·하위 그룹 비교 리포트</div>
+    <div class="gh">GitHub · <a href="https://github.com/blisshyun/video-ad-hook" target="_blank" rel="noopener">github.com/blisshyun/video-ad-hook</a> · 사전 준비: <code>ffmpeg</code>, <code>faster-whisper</code></div>
+  </div>
+
+  <!-- ============ F. agent-reach ============ -->
+  <div class="skill-card">
+    <div class="top">
+      <div class="skill-badge">F</div>
+      <div class="skill-title-row">
+        <span class="cmd">/agent-reach</span>
+        <span class="tag">설치형</span>
+      </div>
+    </div>
+
+    <div class="figure">
+      <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="에이전트가 여러 플랫폼 채널에 한 번에 접근하는 허브 구조">
+        <g font-family="sans-serif">
+          <text x="380" y="20" text-anchor="middle" font-size="12.5" fill="#6b7385">명령 하나로 16개 채널을 한 번에 긁어옴</text>
+
+          <!-- spokes -->
+          <g stroke="#2f3648" stroke-width="1.5">
+            <line x1="380" y1="170" x2="120" y2="72"/>
+            <line x1="380" y1="170" x2="255" y2="60"/>
+            <line x1="380" y1="170" x2="380" y2="54"/>
+            <line x1="380" y1="170" x2="505" y2="60"/>
+            <line x1="380" y1="170" x2="640" y2="72"/>
+            <line x1="380" y1="170" x2="96" y2="150"/>
+            <line x1="380" y1="170" x2="664" y2="150"/>
+            <line x1="380" y1="170" x2="150" y2="248"/>
+            <line x1="380" y1="170" x2="290" y2="272"/>
+            <line x1="380" y1="170" x2="470" y2="272"/>
+            <line x1="380" y1="170" x2="610" y2="248"/>
+          </g>
+
+          <!-- channel chips -->
+          <g font-size="11.5" text-anchor="middle">
+            <rect x="70" y="58" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="120" y="75" fill="#a7afc0">📡 RSS</text>
+            <rect x="205" y="46" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="255" y="63" fill="#a7afc0">🐦 X (Twitter)</text>
+            <rect x="330" y="40" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="380" y="57" fill="#a7afc0">📖 Reddit</text>
+            <rect x="455" y="46" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="505" y="63" fill="#a7afc0">📺 YouTube</text>
+            <rect x="590" y="58" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="640" y="75" fill="#a7afc0">📕 샤오홍수</text>
+            <rect x="46" y="136" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="96" y="153" fill="#a7afc0">🌐 웹페이지</text>
+            <rect x="614" y="136" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="664" y="153" fill="#a7afc0">💼 LinkedIn</text>
+            <rect x="100" y="234" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="150" y="251" fill="#a7afc0">🎵 틱톡·더우인</text>
+            <rect x="240" y="258" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="290" y="275" fill="#a7afc0">📦 GitHub</text>
+            <rect x="420" y="258" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="470" y="275" fill="#a7afc0">🔍 전체 웹검색</text>
+            <rect x="560" y="234" width="100" height="26" rx="8" fill="#171b24" stroke="#2f3648"/><text x="610" y="251" fill="#a7afc0">📰 웨이보 외</text>
+          </g>
+
+          <!-- hub -->
+          <circle cx="380" cy="170" r="52" fill="#1a2140" stroke="#5b7cfa" stroke-width="2"/>
+          <text x="380" y="166" text-anchor="middle" font-size="13.5" font-weight="800" fill="#eef1f6">Agent</text>
+          <text x="380" y="184" text-anchor="middle" font-size="11" fill="#8fb0ff">Reach</text>
+        </g>
+      </svg>
+      <figcaption>플랫폼마다 다른 진입장벽(유료 API·IP 차단·로그인 요구)을 미리 설정해 둔 스캐폴딩 도구입니다.</figcaption>
+    </div>
+
+    <p>경쟁사 언급, 우리 브랜드에 대한 여론, 트렌드 키워드를 <b>RSS·인스타그램·X·레딧·유튜브·샤오홍수 등 16개 채널</b>에서 한 번의 명령으로 긁어모아 정리해주는 스킬입니다. 여러 플랫폼을 일일이 돌아다니며 검색할 필요가 없어집니다. Twitter는 유료 API 없이, Reddit은 403 차단 없이 읽을 수 있도록 도구 선택과 설정을 대신 끝내 둔 구조입니다.</p>
+    <div class="outbox"><b>활용</b> · 경쟁사 모니터링 · 브랜드 여론 체크 · 트렌드 키워드 수집</div>
+    <div class="gh">GitHub · <a href="https://github.com/Panniantong/Agent-Reach" target="_blank" rel="noopener">github.com/Panniantong/Agent-Reach</a> · 상태 점검: <code>agent-reach doctor</code></div>
+  </div>
+
+  <div class="section">
+    <div class="badge">G</div>
+    <div class="body">
+      <h2>문제 해결 체크리스트</h2>
+      <p>설치를 요청했는데 스킬이 안 보인다면, <code>~/.claude/skills/</code> 폴더 안에 해당 스킬 폴더와 <code>SKILL.md</code> 파일이 들어있는지 먼저 확인하세요. 클로드에게 “스킬 설치 확인해줘”라고 물어보는 것도 방법입니다.</p>
+    </div>
+  </div>
+
+  <footer>클로드 코드로 트렌드/경쟁사 광고 크롤링하기</footer>
+
+</div>
+</body>
+</html>
