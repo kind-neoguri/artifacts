@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광고 지표 완전정복</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel-2:#171b24; --line:#242938;
+  --ink:#eef1f6; --ink-2:#a7afc0; --ink-3:#6b7385;
+  --blue:#5b7cfa; --blue-soft:#1a2140;
+  --green:#33c48c; --green-soft:#0f2a22;
+  --orange:#e8a33d; --orange-soft:#2c2210;
+  --pink:#ec5f96; --pink-soft:#2b1420;
+  --code-bg:#0a0c11;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:64px 24px 100px}
+
+.hero{text-align:center;margin-bottom:40px}
+.hero h1{font-size:32px;letter-spacing:-.02em;margin:0 0 16px}
+.hero p{color:var(--ink-2);font-size:15px;max-width:660px;margin:0 auto;line-height:1.8}
+.hero b{color:var(--ink)}
+
+nav{
+  position:sticky; top:0; z-index:30; background:rgba(11,13,18,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); margin:0 -24px 44px; padding:14px 24px;
+  display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+}
+nav a{ font-size:13px; font-weight:600; color:var(--ink-2); text-decoration:none; padding:6px 12px; border-radius:8px; }
+nav a:hover{ background:var(--panel-2); color:var(--blue); }
+
+/* funnel overview */
+.funnel-panel{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; margin-bottom:56px; }
+.funnel-panel svg{ display:block; width:100%; height:auto; }
+
+/* stage headers */
+.stage-head{ display:flex; align-items:center; gap:10px; margin:56px 0 18px; }
+.stage-head .sd{ width:9px; height:9px; border-radius:50%; flex:0 0 9px; }
+.stage-head h2{ font-size:19px; margin:0; flex:1; letter-spacing:-.01em; }
+.stage-head .tag{ font-size:11.5px; font-weight:700; color:var(--ink-3); border:1px solid var(--line); padding:3px 10px; border-radius:999px; }
+.sd.blue{background:var(--blue)} .sd.green{background:var(--green)} .sd.orange{background:var(--orange)} .sd.pink{background:var(--pink)}
+
+/* metric card */
+.mcard{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px 26px; margin-bottom:16px; display:flex; gap:24px; flex-wrap:wrap; }
+.mcard .left{ flex:1 1 320px; min-width:260px; }
+.mcard .right{ flex:0 0 260px; background:var(--code-bg); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; }
+.mcard .titlerow{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+.mcard .titlerow .name{ font-size:19px; font-weight:800; }
+.mcard .titlerow .full{ font-size:13px; color:var(--ink-3); }
+.mcard .pill{ font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; margin-left:auto; }
+.pill.blue{ background:var(--blue-soft); color:var(--blue); } .pill.green{ background:var(--green-soft); color:var(--green); }
+.pill.orange{ background:var(--orange-soft); color:var(--orange); } .pill.pink{ background:var(--pink-soft); color:var(--pink); }
+.mcard p{ color:var(--ink-2); font-size:14px; margin:0 0 12px; }
+.mcard p b{ color:var(--ink); }
+.formula{
+  background:var(--code-bg); border:1px solid var(--line); border-radius:9px; padding:9px 14px; font-size:13.5px;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; color:#8fd1ff; display:inline-block; margin-bottom:10px;
+}
+.direction{ font-size:13.5px; color:var(--ink-2); }
+.direction b{ font-weight:700; }
+.direction b.good{ color:var(--green); } .direction b.bad{ color:var(--pink); }
+
+.bignum{ font-size:34px; font-weight:800; }
+.bignum small{ font-size:15px; font-weight:600; color:var(--ink-3); }
+.subnote{ font-size:12.5px; color:var(--ink-3); }
+
+/* dot grid for impressions */
+.dotgrid{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:10px; }
+.dotgrid span{ width:14px; height:14px; border-radius:50%; background:var(--blue); display:block; margin:0 auto; }
+
+/* reach & frequency split */
+.split2{ display:flex; gap:20px; width:100%; justify-content:center; }
+.split2 .item{ text-align:center; }
+.split2 .item .lbl{ font-size:12px; color:var(--ink-3); margin-bottom:4px; }
+.split2 .item .val{ font-size:26px; font-weight:800; color:var(--blue); }
+
+/* bar chart */
+.barchart{ display:flex; align-items:flex-end; gap:18px; height:110px; justify-content:center; width:100%; }
+.barchart .bar{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.barchart .b{ width:34px; border-radius:6px 6px 0 0; }
+.barchart .lbl{ font-size:11.5px; color:var(--ink-3); }
+.barchart .val{ font-size:11.5px; font-weight:700; color:var(--ink); }
+
+/* mini funnel */
+.minifunnel{ width:100%; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.minifunnel .row{ height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#0b0d12; }
+
+/* CTA visual */
+.ctavisual{ width:100%; background:var(--panel-2); border-radius:10px; padding:16px; }
+.ctavisual .line{ height:8px; border-radius:4px; background:#2a3040; margin-bottom:8px; width:70%; }
+.ctavisual .line.short{ width:45%; }
+.ctavisual .btn{ margin-top:12px; background:var(--green); color:#08150f; font-weight:700; font-size:13px; padding:9px 16px; border-radius:8px; display:inline-block; }
+
+.callout{ border-left:3px solid var(--blue); background:var(--blue-soft); padding:16px 20px; border-radius:0 12px 12px 0; margin:20px 0; font-size:14px; color:var(--ink-2); }
+.callout .ct{ font-weight:800; color:var(--ink); display:block; margin-bottom:6px; font-size:14.5px; }
+.callout.warn{ border-color:var(--orange); background:var(--orange-soft); }
+.chiprow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip{ background:var(--code-bg); border:1px solid var(--line); padding:7px 12px; border-radius:999px; font-size:12.5px; color:var(--ink-2); }
+
+/* gauge */
+.gaugewrap{ width:100%; text-align:center; }
+
+.tw{ overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:14px; }
+table{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:520px; }
+th{ background:var(--panel-2); text-align:left; padding:12px 14px; font-weight:700; color:var(--ink-2); border-bottom:1px solid var(--line); }
+td{ padding:11px 14px; border-bottom:1px solid var(--line); color:var(--ink-2); }
+tr:last-child td{ border-bottom:none; }
+td:first-child{ color:var(--ink); font-weight:700; }
+td.good{ color:var(--green); font-weight:700; } td.bad{ color:var(--pink); font-weight:700; }
+
+footer{ margin-top:56px; padding-top:22px; border-top:1px solid var(--line); text-align:center; font-size:12.5px; color:var(--ink-3); }
+
+@media (max-width:680px){
+  .mcard{ flex-direction:column; }
+  .mcard .right{ flex:none; width:100%; }
+  .hero h1{ font-size:25px; }
+  nav{ margin:0 -16px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <a href="#s1">1. 노출 단계</a>
+    <a href="#s2">2. 클릭 단계</a>
+    <a href="#s3">3. 전환 단계</a>
+    <a href="#s4">4. 수익 단계</a>
+    <a href="#summary">지표 방향 요약</a>
+  </nav>
+
+  <div class="hero">
+    <h1>광고 지표 완전정복</h1>
+    <p>노출 → 클릭 → 전환 → 수익. 광고비가 흘러가는 퍼널 순서대로 핵심 지표를 시각화했습니다. 각 지표가 <b>퍼널의 어느 단계</b>를 측정하는지 색으로 구분됩니다.</p>
+  </div>
+
+  <div class="funnel-panel">
+    <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="퍼널 4단계">
+      <g font-family="sans-serif">
+        <polygon points="120,26 740,26 660,90 200,90" fill="#5b7cfa"/>
+        <text x="430" y="63" text-anchor="middle" font-size="16" font-weight="700" fill="#0b0d12">노출 (Awareness)</text>
+        <text x="780" y="63" font-size="13" font-weight="700" fill="#5b7cfa">CPM · Reach</text>
+
+        <polygon points="204,96 656,96 590,160 270,160" fill="#33c48c"/>
+        <text x="430" y="133" text-anchor="middle" font-size="16" font-weight="700" fill="#0b0d12">클릭 (Traffic)</text>
+        <text x="780" y="133" font-size="13" font-weight="700" fill="#33c48c">CTR · CPC</text>
+
+        <polygon points="274,166 586,166 526,230 334,230" fill="#e8a33d"/>
+        <text x="430" y="203" text-anchor="middle" font-size="16" font-weight="700" fill="#0b0d12">전환 (Conversion)</text>
+        <text x="780" y="203" font-size="13" font-weight="700" fill="#e8a33d">CVR · CPA</text>
+
+        <polygon points="338,236 522,236 478,290 382,290" fill="#ec5f96"/>
+        <text x="430" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#0b0d12">수익</text>
+        <text x="780" y="268" font-size="13" font-weight="700" fill="#ec5f96">ROAS · ROI</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ===================== 1. 노출 ===================== -->
+  <div class="stage-head" id="s1">
+    <span class="sd blue"></span>
+    <h2>1. 노출 단계 — 얼마나 많이·저렴하게 보여줬나</h2>
+    <span class="tag">Awareness</span>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">노출수</span><span class="full">Impressions</span><span class="pill blue">노출</span></div>
+      <p>광고가 화면에 표시된 총 횟수. 같은 사람에게 3번 보이면 노출 3회입니다. 캠페인 규모의 가장 밑바탕이 되는 숫자.</p>
+      <div class="formula">모든 지표의 분모가 되는 기준값</div>
+      <div class="direction">방향: <b>예산·목표에 맞는 충분한 볼륨 확보</b></div>
+    </div>
+    <div class="right">
+      <div class="dotgrid">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="bignum">12,480</div>
+      <div class="subnote">총 노출수</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">도달 & 빈도</span><span class="full">Reach & Frequency</span><span class="pill blue">노출</span></div>
+      <p>도달은 광고를 본 순수 사람 수(중복 제외), 빈도는 한 사람이 평균 몇 번 봤나. 빈도가 너무 높으면 같은 사람만 계속 보는 것 → 피로도·예산 낭비.</p>
+      <div class="formula">빈도 = 노출수 ÷ 도달</div>
+      <div class="direction">방향: <b class="good">도달 넓게</b>, 빈도는 <b>적정선(1.5~3) 유지</b></div>
+    </div>
+    <div class="right">
+      <div class="split2">
+        <div class="item"><div class="lbl">도달</div><div class="val">4,160</div></div>
+        <div class="item"><div class="lbl">빈도</div><div class="val">3.0</div></div>
+      </div>
+      <div class="subnote" style="margin-top:8px">사람 3명당 노출 9회</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CPM</span><span class="full">Cost Per Mille · 1,000회 노출당 비용</span><span class="pill blue">노출</span></div>
+      <p>1,000번 보여주는 데 든 비용. 노출 효율의 핵심 지표. 브랜드 인지·도달 캠페인에서 “얼마나 저렴하게 많이 보여줬나”를 판단.</p>
+      <div class="formula">CPM = 비용 ÷ 노출수 × 1,000</div>
+      <div class="direction">방향: <b class="good">낮을수록 좋음</b> (저비용 대량 노출)</div>
+    </div>
+    <div class="right">
+      <div class="subnote" style="margin-bottom:8px">매체별 CPM 비교 (원)</div>
+      <div class="barchart">
+        <div class="bar"><div class="val">4,200</div><div class="b" style="height:60px;background:#5b7cfa"></div><div class="lbl">Meta</div></div>
+        <div class="bar"><div class="val">5,800</div><div class="b" style="height:82px;background:#2a3040"></div><div class="lbl">디스플레이</div></div>
+        <div class="bar"><div class="val">3,100</div><div class="b" style="height:44px;background:#2a3040"></div><div class="lbl">검색</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2. 클릭 ===================== -->
+  <div class="stage-head" id="s2">
+    <span class="sd green"></span>
+    <h2>2. 클릭 단계 — 본 사람이 실제로 눌렀나</h2>
+    <span class="tag">Traffic</span>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CTR</span><span class="full">Click-Through Rate · 클릭률</span><span class="pill green">클릭</span></div>
+      <p>본 사람 중 몇 %가 클릭했나. 소재·타겟의 매력도를 보여주는 대표 지표. CTR이 낮으면 소재나 타겟이 안 맞는다는 신호.</p>
+      <div class="formula">CTR = 클릭수 ÷ 노출수 × 100</div>
+      <div class="direction">방향: <b class="good">높을수록 좋음</b> (매력적인 소재)</div>
+    </div>
+    <div class="right">
+      <svg viewBox="0 0 120 120" width="110" height="110">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#242938" stroke-width="12"/>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#33c48c" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="301.6" stroke-dashoffset="294.4" transform="rotate(-90 60 60)"/>
+        <text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#eef1f6">2.4%</text>
+      </svg>
+      <div class="subnote">300클릭 / 12,480노출</div>
+      <div class="subnote">클릭한 비율</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CPC</span><span class="full">Cost Per Click · 클릭당 비용</span><span class="pill green">클릭</span></div>
+      <p>클릭 하나를 얻는 데 든 비용. 유입 효율의 핵심. 사이트로 사람을 데려오는 단가라, 트래픽 캠페인의 1순위 판단 기준.</p>
+      <div class="formula">CPC = 비용 ÷ 클릭수</div>
+      <div class="direction">방향: <b class="good">낮을수록 좋음</b> (싸게 유입)</div>
+    </div>
+    <div class="right">
+      <div class="subnote">클릭당 단가</div>
+      <div class="bignum" style="color:#33c48c">₩480</div>
+      <div class="subnote">비용 144,000 ÷ 클릭 300</div>
+      <div class="subnote">→ 1클릭 = 사이트 방문 1회</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CTA</span><span class="full">Call To Action · 행동 유도</span><span class="pill green">클릭</span></div>
+      <p>지표가 아니라 클릭을 유도하는 버튼·문구. “더 알아보기”, “지금 구매”, “무료 체험” 같은 요소. CTA의 문구·위치·색이 CTR과 전환율을 직접 끌어올립니다.</p>
+      <div class="formula">지표 ✕ / 전환을 만드는 '장치'</div>
+      <div class="direction">방향: <b>명확하고 눈에 띄게</b>, A/B로 문구 테스트</div>
+    </div>
+    <div class="right">
+      <div class="ctavisual">
+        <div class="line"></div>
+        <div class="line short"></div>
+        <div class="btn">지금 신청하기 →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3. 전환 ===================== -->
+  <div class="stage-head" id="s3">
+    <span class="sd orange"></span>
+    <h2>3. 전환 단계 — 방문자가 원하는 행동을 했나</h2>
+    <span class="tag">Conversion</span>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CVR</span><span class="full">Conversion Rate · 전환율</span><span class="pill orange">전환</span></div>
+      <p>클릭(방문)한 사람 중 몇 %가 실제 전환(구매·가입·CTA클릭)했나. 랜딩페이지와 제안의 설득력을 보여줍니다.</p>
+      <div class="formula">CVR = 전환수 ÷ 클릭수 × 100</div>
+      <div class="direction">방향: <b class="good">높을수록 좋음</b> (랜딩·오퍼가 설득력 있음)</div>
+    </div>
+    <div class="right">
+      <div class="minifunnel">
+        <div class="row" style="width:100%;background:#33c48c">클릭 300</div>
+        <div class="row" style="width:70%;background:#e8a33d">장바구니 60</div>
+        <div class="row" style="width:42%;background:#ec5f96">구매 24</div>
+      </div>
+      <div class="bignum" style="margin-top:10px;font-size:22px">CVR 8.0%</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">CPA</span><span class="full">Cost Per Action/Acquisition · 전환당 비용</span><span class="pill orange">전환</span></div>
+      <p>원하는 행동(전환) 하나를 얻는 데 든 비용. 최종 효율의 핵심. 예산 재분배는 보통 이 CPA 기준으로 결정합니다. (리드=CPL, 앱설치=CPI 등 세부 변형)</p>
+      <div class="formula">CPA = 비용 ÷ 전환수</div>
+      <div class="direction">방향: <b class="good">낮을수록 좋음</b> (싸게 전환)</div>
+    </div>
+    <div class="right">
+      <div class="subnote" style="margin-bottom:8px">채널별 CPA (원) — 낮을수록 우수</div>
+      <div class="barchart" style="height:90px">
+        <div class="bar"><div class="val">6,000</div><div class="b" style="height:70px;background:#e8a33d"></div><div class="lbl">디스플레이</div></div>
+        <div class="bar"><div class="val">4,000</div><div class="b" style="height:48px;background:#5b7cfa"></div><div class="lbl">Meta</div></div>
+        <div class="bar"><div class="val">2,400 ✓</div><div class="b" style="height:30px;background:#33c48c"></div><div class="lbl">검색</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="ct">🔍 CVR vs CPA — 뭐가 다를까?</span>
+    둘 다 '전환'을 다루지만 보는 각도가 다릅니다. CVR은 비율(%) — 방문자 중 몇 %가 전환했나(랜딩·오퍼가 얼마나 설득력 있나). CPA는 돈(원) — 전환 1건에 얼마 썼나(비용 효율). CVR이 높아도 클릭 단가(CPC)가 비싸면 CPA는 나쁠 수 있고, 반대도 가능합니다.
+    <div class="chiprow">
+      <span class="chip">📈 랜딩·오퍼가 설득력 있나 → CVR (%)</span>
+      <span class="chip">💸 전환 1건에 얼마 들었나 → CPA (원)</span>
+      <span class="chip">🔗 CPA = CPC ÷ CVR (연결 공식)</span>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">이탈률 & 품질점수</span><span class="full">Bounce Rate & Quality Score</span><span class="pill orange">전환</span></div>
+      <p>이탈률은 들어와서 아무 행동 없이 나간 비율(높으면 랜딩·타겟 미스매치). 품질점수는 구글이 매기는 광고·랜딩 관련성 점수(1~10)로, 높으면 같은 예산에 CPC가 내려갑니다.</p>
+      <div class="formula">품질점수↑ → CPC↓ → 노출↑ 선순환</div>
+      <div class="direction">방향: <b class="good">이탈률 낮게</b>, <b class="good">품질점수 7+ 유지</b></div>
+    </div>
+    <div class="right">
+      <div class="split2">
+        <div class="item"><div class="lbl">이탈률</div><div class="val" style="color:#ec5f96">40%</div></div>
+        <div class="item"><div class="lbl">품질점수</div><div class="val" style="color:#33c48c">8/10</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 4. 수익 ===================== -->
+  <div class="stage-head" id="s4">
+    <span class="sd pink"></span>
+    <h2>4. 수익 단계 — 쓴 돈보다 더 벌었나</h2>
+    <span class="tag">Revenue</span>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">ROAS</span><span class="full">Return On Ad Spend · 광고비 대비 매출</span><span class="pill pink">수익</span></div>
+      <p>광고비 1원으로 매출을 몇 배 만들었나. 마케팅 현장에서 가장 많이 쓰는 성과 지표. 비율(400%) 또는 배수(4x)로 표기. 비용은 광고비만 계산(원가·인건비 제외).</p>
+      <div class="formula">ROAS = 매출 ÷ 광고비 × 100(%)</div>
+      <div class="direction">방향: <b class="good">높을수록 좋음</b> · 100% = 본전</div>
+    </div>
+    <div class="right">
+      <svg viewBox="0 0 140 90" width="150" height="96">
+        <path d="M15,80 A55,55 0 0 1 125,80" fill="none" stroke="#242938" stroke-width="12"/>
+        <path d="M15,80 A55,55 0 0 1 125,80" fill="none" stroke="#ec5f96" stroke-width="12" stroke-linecap="round"/>
+        <text x="70" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#eef1f6">400%</text>
+      </svg>
+      <div class="subnote">광고비 1 → 매출 4</div>
+      <div class="subnote" style="display:flex;justify-content:space-between;width:100%"><span>0%</span><span>500%+</span></div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">ROI</span><span class="full">Return On Investment · 투자수익률</span><span class="pill pink">수익</span></div>
+      <p>투자 대비 순이익률. ROAS가 '매출' 기준이라면 ROI는 원가·인건비까지 뺀 진짜 이익 기준이라 더 엄격합니다. 사업 전체 관점의 최종 성적표.</p>
+      <div class="formula">ROI = (수익 − 비용) ÷ 비용 × 100</div>
+      <div class="direction">방향: <b class="good">높을수록 좋음</b> · 0%면 딱 본전</div>
+    </div>
+    <div class="right">
+      <div class="bignum" style="color:#ec5f96;font-size:24px">ROI +60%</div>
+      <div class="barchart" style="margin-top:10px">
+        <div class="bar"><div class="val">투자 100</div><div class="b" style="height:44px;background:#2a3040"></div><div class="lbl">쓴 돈</div></div>
+        <div class="bar"><div class="val">회수 160</div><div class="b" style="height:70px;background:#ec5f96"></div><div class="lbl">돌려받은 돈</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">AOV & LTV</span><span class="full">Average Order Value & Lifetime Value</span><span class="pill pink">수익</span></div>
+      <p>AOV는 주문 1건당 평균 구매액, LTV는 고객 1명이 평생 가져다주는 총가치. LTV를 알면 “고객 1명 얻는 데 얼마까지 CPA를 써도 되는지” 상한이 나옵니다.</p>
+      <div class="formula">건강한 사업: LTV &gt; CPA (보통 LTV ≥ 3×CAC)</div>
+      <div class="direction">방향: <b class="good">둘 다 높을수록 좋음</b>, CPA 한도의 기준</div>
+    </div>
+    <div class="right">
+      <div class="split2">
+        <div class="item"><div class="lbl">AOV</div><div class="val">₩45k</div><div class="subnote">주문 1건</div></div>
+        <div class="item"><div class="lbl">LTV</div><div class="val">₩270k</div><div class="subnote">평생 6회 구매</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="ct">⚠️ 가장 헷갈리는 ROI vs ROAS</span>
+    ROAS는 매출 기준 (광고비만 계산) — 마케팅 채널 효율 비교용. ROI는 순이익 기준 (원가·운영비까지 차감) — 사업 수익성 판단용. 예: 광고비 100만원으로 매출 400만원(ROAS 400%)이어도, 원가·배송비 300만원을 빼면 순이익은 0 → ROI 0%. ROAS 높다고 무조건 남는 장사는 아니다.
+    <div class="chiprow">
+      <span class="chip">📊 채널끼리 효율 비교 → ROAS</span>
+      <span class="chip">💰 실제로 남았나 판단 → ROI</span>
+      <span class="chip">🎯 CPA 상한 설정 → LTV</span>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">LTV 측정법</span><span class="full">고객 생애 가치 계산</span><span class="pill pink">수익</span></div>
+      <p>기본 공식은 AOV(주문 1건 평균액) × 구매 빈도(고객이 평생 몇 번 사나)입니다. 여기에 이익률을 곱하면 매출이 아닌 '순이익 기준' LTV가 되어 CPA 비교에 더 정확합니다.</p>
+      <div class="formula">LTV = AOV × 구매 횟수 (× 이익률)</div>
+      <div class="subnote">예: 45,000원 × 6회 = 270,000원</div>
+    </div>
+    <div class="right">
+      <div class="split2">
+        <div class="item"><div class="lbl">AOV</div><div class="val" style="font-size:18px">45k</div></div>
+        <div class="item"><div class="lbl">×구매횟수</div><div class="val" style="font-size:18px">6회</div></div>
+      </div>
+      <div class="bignum" style="margin-top:10px;font-size:20px;color:#ec5f96">LTV ₩270,000</div>
+    </div>
+  </div>
+
+  <div class="mcard">
+    <div class="left">
+      <div class="titlerow"><span class="name">LTV ↔ CPA 상관관계</span><span class="full">얼마까지 써도 되나</span><span class="pill pink">수익</span></div>
+      <p>LTV는 CPA의 상한선입니다. 고객 1명이 270,000원을 벌어주면, 그 고객을 데려오는 데 그보다 적게 쓰면 이익. 업계 관행은 LTV가 CPA(정확히는 CAC)의 3배 이상이면 건강한 사업으로 봅니다.</p>
+      <div class="formula">LTV ÷ CPA ≥ 3 → 건강 · &lt; 1 → 적자</div>
+      <div class="direction">CPA가 LTV를 넘으면 <b class="bad">팔수록 손해</b></div>
+    </div>
+    <div class="right">
+      <div class="subnote" style="margin-bottom:8px">CPA가 오를수록 마진 감소 (LTV 270k 기준)</div>
+      <div class="barchart" style="height:90px">
+        <div class="bar"><div class="val">3.0x ✓</div><div class="b" style="height:30px;background:#33c48c"></div><div class="lbl">CPA 90k</div></div>
+        <div class="bar"><div class="val">1.5x △</div><div class="b" style="height:55px;background:#e8a33d"></div><div class="lbl">180k</div></div>
+        <div class="bar"><div class="val">0.9x ✕</div><div class="b" style="height:78px;background:#ec5f96"></div><div class="lbl">300k</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== summary ===================== -->
+  <div class="stage-head" id="summary">
+    <span class="sd blue"></span>
+    <h2>📋 한눈에 보는 지표 방향</h2>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th>지표</th><th>단계</th><th>측정 대상</th><th>좋은 방향</th></tr></thead>
+      <tbody>
+        <tr><td>CPM</td><td>노출</td><td>노출 효율</td><td class="bad">▼ 낮게</td></tr>
+        <tr><td>CTR</td><td>클릭</td><td>소재·타겟 매력도</td><td class="good">▲ 높게</td></tr>
+        <tr><td>CPC</td><td>클릭</td><td>유입 단가</td><td class="bad">▼ 낮게</td></tr>
+        <tr><td>CVR</td><td>전환</td><td>랜딩·오퍼 설득력</td><td class="good">▲ 높게</td></tr>
+        <tr><td>CPA</td><td>전환</td><td>전환 단가 (최종효율)</td><td class="bad">▼ 낮게</td></tr>
+        <tr><td>이탈률</td><td>전환</td><td>랜딩 적합도</td><td class="bad">▼ 낮게</td></tr>
+        <tr><td>품질점수</td><td>전환</td><td>광고·랜딩 관련성</td><td class="good">▲ 높게</td></tr>
+        <tr><td>ROAS</td><td>수익</td><td>광고비 대비 매출</td><td class="good">▲ 높게</td></tr>
+        <tr><td>ROI</td><td>수익</td><td>투자 대비 순이익</td><td class="good">▲ 높게</td></tr>
+        <tr><td>LTV</td><td>수익</td><td>고객 평생 가치</td><td class="good">▲ 높게</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>퍼널 순서: 노출(CPM) → 클릭(CTR·CPC) → 전환(CVR·CPA) → 수익(ROAS·ROI) · 광고 지표 완전정복</footer>
+
+</div>
+</body>
+</html>
