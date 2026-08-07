@@ -1,0 +1,455 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meta-ads-initiator 사용 가이드</title>
+<style>
+  :root{
+    --ink:#141A2E; --ink-soft:#3B4356; --mute:#727B8E;
+    --paper:#EDF0F6; --card:#FFFFFF; --line:#D9DEE9; --line-soft:#E9EDF4;
+    --indigo:#3A2FE3; --indigo-ink:#2A1FB0; --indigo-soft:#ECEAFD;
+    --amber:#D98A20; --amber-ink:#9A5E0E; --amber-soft:#FBEED6;
+    --coral:#DA3A40;
+    --go:#1E9E6A; --go-soft:#DCF3E8;
+    --sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); line-height:1.6;
+    font-feature-settings:"kern" 1;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:0 22px}
+
+  /* ---------- hero ---------- */
+  header{
+    background:var(--ink); color:#EAECF3;
+    padding:64px 0 52px; position:relative; overflow:hidden;
+  }
+  header::after{content:""; position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 68px);
+    pointer-events:none;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.22em;
+    text-transform:uppercase; color:#8E9BD6; margin:0 0 18px}
+  h1{font-size:clamp(34px,7vw,58px); line-height:1.02; margin:0 0 18px;
+    font-weight:760; letter-spacing:-.02em}
+  h1 .accent{color:#A79CFF}
+  .thesis{max-width:640px; font-size:clamp(15px,2.4vw,18px); color:#C4CADD; margin:0}
+  .metabar{display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:30px;
+    font-family:var(--mono); font-size:12.5px; color:#9AA4C4; letter-spacing:.02em}
+  .metabar b{color:#EAECF3; font-weight:600}
+
+  /* ---------- legend ---------- */
+  .legend{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+    margin:-26px auto 0; position:relative; z-index:2}
+  .lg{background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; box-shadow:0 6px 22px rgba(20,26,46,.07)}
+  .lg .gl{display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:7px; font-size:14px; margin-bottom:8px}
+  .lg .t{font-family:var(--mono); font-size:11.5px; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--mute); display:block; margin-bottom:2px}
+  .lg .d{font-size:13px; color:var(--ink-soft); line-height:1.45}
+  .gl.auto{background:var(--indigo-soft); color:var(--indigo-ink)}
+  .gl.diag{background:var(--indigo-soft); color:var(--indigo-ink)}
+  .gl.gate{background:var(--amber-soft); color:var(--amber-ink)}
+
+  /* ---------- steps ---------- */
+  main{padding:46px 0 20px}
+  .steps{position:relative}
+  .steps::before{content:""; position:absolute; left:23px; top:8px; bottom:8px;
+    width:2px; background:linear-gradient(var(--line),var(--line)); }
+  @media(max-width:620px){.steps::before{left:17px}}
+
+  .step{position:relative; padding:0 0 30px 66px; }
+  @media(max-width:620px){.step{padding-left:52px}}
+  .node{position:absolute; left:0; top:0; width:48px; height:48px; border-radius:12px;
+    background:var(--card); border:1.5px solid var(--line); display:flex;
+    align-items:center; justify-content:center; font-family:var(--mono);
+    font-weight:600; font-size:17px; color:var(--ink); z-index:1}
+  @media(max-width:620px){.node{width:36px; height:36px; font-size:14px; border-radius:10px}}
+  .step.key .node{border-color:var(--indigo); color:var(--indigo-ink); background:var(--indigo-soft)}
+  .step.gate .node{border-color:var(--amber); color:var(--amber-ink); background:var(--amber-soft)}
+  .node.dl{border-color:var(--go); color:var(--go); background:var(--go-soft); font-size:19px}
+
+  .dl-card{border-color:#BFE6D3; background:linear-gradient(180deg,#fff, #FAFEFC)}
+  .tag.dl{color:#177A52; background:var(--go-soft); border-color:#BFE6D3}
+  .dl-link{display:flex; align-items:center; gap:14px; margin-top:14px; padding:14px 16px;
+    border:1.5px solid var(--go); border-radius:12px; background:#fff; text-decoration:none;
+    transition:background .15s ease, transform .15s ease}
+  .dl-link:hover{background:var(--go-soft); transform:translateY(-1px)}
+  .dl-icon{display:flex; align-items:center; justify-content:center; width:34px; height:34px;
+    border-radius:9px; background:var(--go-soft); color:#177A52; font-size:16px; flex:none}
+  .dl-title{display:block; font-size:14.5px; font-weight:700; color:var(--ink)}
+  .dl-url{display:block; font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-top:3px; word-break:break-all}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px 22px; box-shadow:0 2px 10px rgba(20,26,46,.04);
+    transition:transform .18s ease, box-shadow .18s ease}
+  .card:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(20,26,46,.09)}
+  .tag{font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; padding:3px 8px; border-radius:999px; display:inline-block;
+    margin-bottom:10px; border:1px solid transparent}
+  .tag.auto{color:var(--indigo-ink); background:var(--indigo-soft); border-color:#D6D1FA}
+  .tag.diag{color:var(--indigo-ink); background:var(--indigo-soft); border-color:#D6D1FA}
+  .tag.gate{color:var(--amber-ink); background:var(--amber-soft); border-color:#F1DCB0}
+  .step h2{font-size:19px; margin:2px 0 8px; letter-spacing:-.01em; font-weight:680}
+  .step p{margin:0; color:var(--ink-soft); font-size:15px}
+  .step p + p{margin-top:9px}
+  .step .call{margin-top:11px; font-family:var(--mono); font-size:13px;
+    color:var(--ink); background:#F4F6FB; border:1px dashed var(--line);
+    border-radius:9px; padding:9px 12px}
+  .step .call b{color:var(--indigo-ink)}
+
+  /* figures */
+  .figure{margin:16px 0 2px; border:1px solid var(--line-soft); border-radius:12px;
+    background:#FafBfE; padding:14px 14px 8px; overflow:hidden}
+  .figure svg{display:block; width:100%; height:auto}
+  .figcap{font-family:var(--mono); font-size:11.5px; color:var(--mute);
+    letter-spacing:.02em; margin:6px 2px 4px}
+
+  /* svg shared text via CSS */
+  svg text{font-family:var(--sans)}
+  .s-lab{font-family:var(--mono); font-size:11px; letter-spacing:.04em; fill:var(--mute)}
+
+  footer{border-top:1px solid var(--line); margin-top:24px; padding:30px 0 60px}
+  footer .wrap{color:var(--mute); font-size:13px}
+  footer b{color:var(--ink-soft)}
+  footer .fnote{background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; margin-bottom:16px; color:var(--ink-soft); font-size:14px; line-height:1.6}
+  footer code{font-family:var(--mono); background:#EEF0F6; padding:1px 6px; border-radius:5px;
+    font-size:12.5px; color:var(--indigo-ink)}
+
+  .kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--mute); margin:6px 0 16px}
+
+  @media(prefers-reduced-motion:reduce){.card{transition:none}*{scroll-behavior:auto}}
+  a{color:var(--indigo-ink)}
+  :focus-visible{outline:2.5px solid var(--indigo); outline-offset:2px; border-radius:4px}
+  @media print{
+    body{background:#fff} header{background:#fff; color:#000}
+    header::after{display:none} h1{color:#000} h1 .accent{color:#000}
+    .thesis,.metabar,.metabar b{color:#333} .card{box-shadow:none}
+    .card:hover{transform:none}
+  }
+</style>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Cowork Skill · 사용 가이드</p>
+    <h1>meta-ads-<span class="accent">initiator</span></h1>
+    <p class="thesis">키워드와 이미지 두 개로 메타(페이스북·인스타) 광고 캠페인을 처음부터 끝까지 세팅한다.
+      두 번의 승인 게이트, 한 번의 입찰 자가 진단. 이 스킬 하나로 진입하면 필요한 순간에 다른 스킬을 알아서 불러온다.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="legend">
+    <div class="lg"><span class="gl auto">⟳</span><span class="t">자동 호출</span>
+      <span class="d">스킬이 다른 스킬을 자동으로 부르는 지점 · 2·3단계</span></div>
+    <div class="lg"><span class="gl diag">◈</span><span class="t">자가 진단</span>
+      <span class="d">사용자에게 안 떠넘기고 스킬이 스스로 판단 · 7단계</span></div>
+    <div class="lg"><span class="gl gate">⚑</span><span class="t">승인·지출 게이트</span>
+      <span class="d">돈이 걸려 사용자 확인이 필요한 지점 · 9·10단계</span></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="kicker">The flow</p>
+    <div class="steps">
+
+      <!-- 1 -->
+      <section class="step">
+        <div class="node">1</div>
+        <div class="card">
+          <h2>호출</h2>
+          <p><code style="font-family:var(--mono)">/meta-ads-initiator</code> 를 입력하거나, “이 키워드·랜딩 URL로 메타 광고 만들어줘”처럼 의도만 말해도 실행된다.</p>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="step key">
+        <div class="node">2</div>
+        <div class="card">
+          <span class="tag auto">⟳ 자동 호출</span>
+          <h2>시작 질문 ① — 리서치부터 할까요?</h2>
+          <p>“시장조사·경쟁사 리서치부터 하시겠습니까?” <b>yes</b>면 <b>niche-research</b>가 자동 실행돼 기능 비교 매트릭스로 경쟁 지형을 채점한다. <b>no</b>면 곧바로 다음으로 넘어간다.</p>
+          <div class="figure" role="img" aria-label="리서치 여부 질문의 분기 다이어그램: yes면 niche-research 자동 실행, no면 건너뛰기">
+            <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 z" fill="#727B8E"/>
+                </marker>
+                <marker id="ari" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 z" fill="#3A2FE3"/>
+                </marker>
+              </defs>
+              <!-- question -->
+              <rect x="20" y="76" width="196" height="58" rx="12" fill="#fff" stroke="#141A2E" stroke-width="1.5"/>
+              <text x="118" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#141A2E">Q① 리서치부터?</text>
+              <text x="118" y="120" text-anchor="middle" font-size="11.5" fill="#727B8E">시장조사 · 경쟁사</text>
+              <!-- yes path -->
+              <path d="M216,92 C300,92 300,44 384,44" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#ari)"/>
+              <text x="300" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#3A2FE3">yes</text>
+              <rect x="392" y="18" width="308" height="54" rx="12" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.5"/>
+              <text x="408" y="40" font-size="13" font-weight="700" fill="#2A1FB0">niche-research 자동 실행</text>
+              <text x="408" y="58" font-size="11.5" fill="#3B4356">기능 비교 매트릭스 · 필수격차 / 여백기회 도출</text>
+              <!-- no path -->
+              <path d="M216,118 C300,118 300,162 384,162" fill="none" stroke="#727B8E" stroke-width="2" marker-end="url(#ar)"/>
+              <text x="300" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#727B8E">no</text>
+              <rect x="392" y="138" width="308" height="48" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.5"/>
+              <text x="408" y="166" font-size="12.5" fill="#3B4356">건너뛰고 → 시작 질문 ②로</text>
+              <text x="546" y="200" text-anchor="middle" class="s-lab">도출된 경쟁사 목록은 3단계에서 재사용</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="step key">
+        <div class="node">3</div>
+        <div class="card">
+          <span class="tag auto">⟳ 자동 호출</span>
+          <h2>시작 질문 ② — 소재를 직접 줄까, 만들까?</h2>
+          <p>“광고 소재를 직접 첨부 vs 자동 생성?” <b>직접 첨부</b>면 준비한 1:1·9:16 이미지를 쓴다. <b>자동 생성</b>이면 <b>creative-generator</b>가 경쟁사 소재 분석 → Higgsfield 생성 → Figma 캔버스로 옮겨 사용자 커스텀 → 최종본 확보까지 진행한 뒤, 그 결과를 <b>이 스킬로 넘길지 별도로 저장만 할지</b> 사용자에게 물어본다.</p>
+          <div class="figure" role="img" aria-label="소재 방식 질문의 분기: 직접 첨부는 내 이미지, 자동 생성은 creative-generator의 전체 파이프라인을 거쳐 넘기기 또는 별도 저장으로 갈라짐">
+            <svg viewBox="0 0 720 246" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="94" width="196" height="58" rx="12" fill="#fff" stroke="#141A2E" stroke-width="1.5"/>
+              <text x="118" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#141A2E">Q② 광고 소재?</text>
+              <text x="118" y="138" text-anchor="middle" font-size="11.5" fill="#727B8E">직접 첨부 · 자동 생성</text>
+              <!-- direct -->
+              <path d="M216,110 C300,110 300,44 384,44" fill="none" stroke="#727B8E" stroke-width="2" marker-end="url(#ar)"/>
+              <text x="300" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#727B8E">직접 첨부</text>
+              <rect x="392" y="18" width="308" height="54" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.5"/>
+              <rect x="406" y="30" width="30" height="30" rx="5" fill="#EDF0F6" stroke="#D9DEE9"/>
+              <path d="M411,52 l7,-9 5,6 4,-4 5,7 z" fill="#B7C0D4"/>
+              <circle cx="416" cy="39" r="3" fill="#B7C0D4"/>
+              <text x="446" y="40" font-size="13" font-weight="700" fill="#141A2E">내 1:1 / 9:16 이미지 사용</text>
+              <text x="446" y="58" font-size="11.5" fill="#3B4356">기존 흐름 그대로</text>
+              <!-- auto -->
+              <path d="M216,136 C300,136 300,160 384,160" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#ari)"/>
+              <text x="300" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#3A2FE3">자동 생성</text>
+              <rect x="392" y="122" width="308" height="90" rx="12" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.5"/>
+              <text x="408" y="145" font-size="13" font-weight="700" fill="#2A1FB0">creative-generator 실행</text>
+              <text x="408" y="164" font-size="11" fill="#3B4356">소재 분석 → Higgsfield 생성</text>
+              <text x="408" y="180" font-size="11" fill="#3B4356">→ Figma 커스텀 → 최종본 확보</text>
+              <text x="408" y="200" font-size="11" font-weight="700" fill="#9A5E0E">→ 넘기기 또는 별도 저장 선택</text>
+              <text x="360" y="234" text-anchor="middle" class="s-lab">"별도 저장"을 골라도 계속 이어갈지 다시 물어봄 — 흐름이 끊기지 않음</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="step">
+        <div class="node">4</div>
+        <div class="card">
+          <h2>입력 확인</h2>
+          <p>키워드 · 랜딩 URL · 일예산 · 집행 기간 · 타겟 지역을 <b>한 번에</b> 모아서 받는다. 자동 생성을 골랐다면 이미지 항목은 여기서 묻지 않는다 — creative-generator가 실행되고, "넘기기"가 선택된 시점에 확보된 최종본으로 채워진다.</p>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="step">
+        <div class="node">5</div>
+        <div class="card">
+          <h2>캠페인 목표 선택</h2>
+          <p>사이트 유입 · 구매·전환 · 문의·신청 · 브랜드 인지 중에서 고른다. 전환·리드는 픽셀이 필요하다는 점을 함께 확인한다.</p>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="step">
+        <div class="node">6</div>
+        <div class="card">
+          <h2>예산 유형 확정</h2>
+          <p>상시 운영이면 일예산, 종료일이 있으면 총예산. 전환·리드 목표면 <b>학습 요건(CPA × 50 ÷ 7)</b> 역산 결과를 함께 본다.</p>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="step key">
+        <div class="node">7</div>
+        <div class="card">
+          <span class="tag diag">◈ 자가 진단 · 내부 2.5단계</span>
+          <h2>입찰 방식·상한가 자가 진단</h2>
+          <p>목표와 예산을 입력으로 삼아 스킬이 <b>입찰 전략과 상한가를 스스로 진단</b>해 제시한다. “어떤 입찰로 할까요?”라고 떠넘기지 않는다 — 사용자는 진단대로 갈지만 정하면 된다.</p>
+          <p>목표 CPA를 알려주면 상한가(<b>COST_CAP</b>) 진단을 다시 돌린다.</p>
+          <div class="figure" role="img" aria-label="입찰 진단: 목표와 예산을 입력받아 입찰 전략과 상한가를 출력. CPA가 없으면 자동입찰·상한가 없음, 있으면 COST_CAP">
+            <svg viewBox="0 0 720 236" xmlns="http://www.w3.org/2000/svg">
+              <!-- inputs -->
+              <rect x="18" y="52" width="150" height="42" rx="10" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <text x="93" y="72" text-anchor="middle" font-size="12" fill="#727B8E">입력 ①</text>
+              <text x="93" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141A2E">캠페인 목표</text>
+              <rect x="18" y="112" width="150" height="42" rx="10" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <text x="93" y="132" text-anchor="middle" font-size="12" fill="#727B8E">입력 ②</text>
+              <text x="93" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141A2E">예산 · 계정 최소치</text>
+              <path d="M168,73 C196,73 196,103 224,103" fill="none" stroke="#727B8E" stroke-width="1.8" marker-end="url(#ar)"/>
+              <path d="M168,133 C196,133 196,103 224,103" fill="none" stroke="#727B8E" stroke-width="1.8" marker-end="url(#ar)"/>
+              <!-- engine -->
+              <rect x="232" y="70" width="150" height="66" rx="13" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.8"/>
+              <text x="307" y="98" text-anchor="middle" font-size="15" font-weight="800" fill="#2A1FB0">◈ 입찰 진단</text>
+              <text x="307" y="118" text-anchor="middle" font-size="11" fill="#3B4356">CPA 유무 · 학습요건 판정</text>
+              <!-- outputs -->
+              <path d="M382,90 C410,90 410,52 438,52" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#ari)"/>
+              <rect x="446" y="24" width="256" height="56" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.5"/>
+              <text x="460" y="46" font-size="12" font-weight="700" fill="#141A2E">기본 · CPA 없음</text>
+              <text x="460" y="64" font-size="11.5" fill="#3B4356">자동입찰 · 상한가 <tspan font-weight="700">없음</tspan></text>
+              <path d="M382,116 C410,116 410,158 438,158" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#ari)"/>
+              <rect x="446" y="130" width="256" height="56" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.5"/>
+              <text x="460" y="152" font-size="12" font-weight="700" fill="#141A2E">CPA 있음 + 예산 충분</text>
+              <text x="460" y="170" font-size="11.5" fill="#3B4356">COST_CAP · 상한가 = <tspan font-weight="700">목표 CPA</tspan></text>
+              <!-- note -->
+              <text x="360" y="220" text-anchor="middle" class="s-lab">예산이 학습요건에 못 미치면 상한가를 걸지 않고 상위 퍼널·세트 통합·기간 연장을 권고</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="step key">
+        <div class="node">8</div>
+        <div class="card">
+          <span class="tag diag">◈ 사전 채점</span>
+          <h2>A/B·문구 개수 → 문구 생성 → 사전 채점</h2>
+          <p>테스트 여부와 문구 버전 수를 정하면 문구가 생성되고, 집행 전에 채점한다. <b>후킹 강도가 7점 미만이면 그대로 집행하지 않고</b> 개선안을 제시한다. 반영 여부만 결정하면 된다.</p>
+          <div class="figure" role="img" aria-label="A/B 문구 후보 세 개와 사전 채점 게이지. 7점 미만이면 재작업, 이상이면 통과">
+            <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+              <!-- variant cards -->
+              <text x="20" y="26" class="s-lab">문구 버전 (A/B)</text>
+              <rect x="20" y="36" width="250" height="40" rx="9" fill="#fff" stroke="#D9DEE9" stroke-width="1.4"/>
+              <circle cx="42" cy="56" r="9" fill="#ECEAFD" stroke="#3A2FE3"/><text x="42" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#2A1FB0">A</text>
+              <text x="60" y="52" font-size="12" font-weight="700" fill="#141A2E">혜택 직진 앵글</text>
+              <text x="60" y="68" font-size="11" fill="#727B8E">“출근 전 20분, 영어가 트인다”</text>
+              <rect x="20" y="84" width="250" height="40" rx="9" fill="#fff" stroke="#D9DEE9" stroke-width="1.4"/>
+              <circle cx="42" cy="104" r="9" fill="#ECEAFD" stroke="#3A2FE3"/><text x="42" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#2A1FB0">B</text>
+              <text x="60" y="100" font-size="12" font-weight="700" fill="#141A2E">문제 제기 앵글</text>
+              <text x="60" y="116" font-size="11" fill="#727B8E">“3년째 왕초보인 이유”</text>
+              <rect x="20" y="132" width="250" height="40" rx="9" fill="#fff" stroke="#E9EDF4" stroke-width="1.4" stroke-dasharray="5 4"/>
+              <circle cx="42" cy="152" r="9" fill="#F4F6FB" stroke="#B7C0D4"/><text x="42" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#727B8E">C</text>
+              <text x="60" y="156" font-size="12" fill="#727B8E">개수는 예산에 맞춰 권장</text>
+              <!-- arrow -->
+              <path d="M278,104 C312,104 312,104 344,104" fill="none" stroke="#727B8E" stroke-width="2" marker-end="url(#ar)"/>
+              <text x="311" y="94" text-anchor="middle" class="s-lab">채점</text>
+              <!-- gauge -->
+              <text x="536" y="26" text-anchor="middle" class="s-lab">사전 채점 · 후킹 강도</text>
+              <g transform="translate(408,44)">
+                <rect x="0" y="24" width="256" height="18" rx="9" fill="#EDF0F6" stroke="#D9DEE9"/>
+                <!-- filled to 8/10 -->
+                <rect x="0" y="24" width="205" height="18" rx="9" fill="#DCF3E8" stroke="#1E9E6A"/>
+                <!-- threshold at 7 -->
+                <line x1="179" y1="16" x2="179" y2="50" stroke="#DA3A40" stroke-width="2" stroke-dasharray="3 3"/>
+                <text x="179" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#DA3A40">7점 하한</text>
+                <text x="179" y="66" text-anchor="middle" font-size="10.5" fill="#DA3A40">미만이면 재작업</text>
+                <!-- needle at 8 -->
+                <circle cx="205" cy="33" r="7" fill="#1E9E6A"/>
+                <text x="205" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#1E9E6A">8 / 10 · 통과</text>
+                <text x="0" y="66" font-size="10.5" fill="#727B8E">0</text>
+                <text x="250" y="66" font-size="10.5" fill="#727B8E">10</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="step gate">
+        <div class="node">9</div>
+        <div class="card">
+          <span class="tag gate">⚑ 승인 게이트 ①</span>
+          <h2>계획서 승인</h2>
+          <p>예산·입찰(상한가 포함)·타겟·문구가 표로 나온다. <b>“진행”이라고 말해야만 생성이 시작</b>되고, 이 시점까지 지출은 0원이다.</p>
+          <div class="figure" role="img" aria-label="계획서 표와 승인 게이트. 승인 전 지출 0원, 진행하면 일시중지 상태로 생성">
+            <svg viewBox="0 0 720 212" xmlns="http://www.w3.org/2000/svg">
+              <!-- plan table -->
+              <text x="20" y="24" class="s-lab">캠페인 계획서</text>
+              <rect x="20" y="32" width="392" height="156" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.4"/>
+              <line x1="20" y1="66" x2="412" y2="66" stroke="#E9EDF4"/>
+              <line x1="20" y1="100" x2="412" y2="100" stroke="#E9EDF4"/>
+              <line x1="20" y1="134" x2="412" y2="134" stroke="#E9EDF4"/>
+              <line x1="150" y1="32" x2="150" y2="188" stroke="#E9EDF4"/>
+              <text x="34" y="54" font-size="12" fill="#727B8E">캠페인</text><text x="164" y="54" font-size="12.5" font-weight="700" fill="#141A2E">사이트 유입 · CBO</text>
+              <text x="34" y="88" font-size="12" fill="#727B8E">예산·입찰</text><text x="164" y="88" font-size="12.5" font-weight="700" fill="#141A2E">일 30,000원 · 자동입찰 · 상한가 없음</text>
+              <text x="34" y="122" font-size="12" fill="#727B8E">타겟</text><text x="164" y="122" font-size="12.5" font-weight="700" fill="#141A2E">한국 · 18–65세</text>
+              <text x="34" y="166" font-size="12" fill="#727B8E">광고</text><text x="164" y="166" font-size="12.5" font-weight="700" fill="#141A2E">문구 2버전 × 1:1·9:16 = 4개</text>
+              <!-- gate -->
+              <path d="M412,110 C436,110 436,110 460,110" fill="none" stroke="#D98A20" stroke-width="2" marker-end="url(#arg)"/>
+              <defs><marker id="arg" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#D98A20"/></marker></defs>
+              <rect x="470" y="40" width="230" height="140" rx="13" fill="#FBEED6" stroke="#D98A20" stroke-width="1.8"/>
+              <!-- lock glyph -->
+              <g transform="translate(585,66)">
+                <rect x="-20" y="6" width="40" height="30" rx="6" fill="#fff" stroke="#9A5E0E" stroke-width="1.8"/>
+                <path d="M-11,6 v-8 a11,11 0 0 1 22,0 v8" fill="none" stroke="#9A5E0E" stroke-width="1.8"/>
+                <circle cx="0" cy="20" r="3.4" fill="#9A5E0E"/>
+              </g>
+              <text x="585" y="128" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9A5E0E">승인 전 지출 0원</text>
+              <text x="585" y="150" text-anchor="middle" font-size="11.5" fill="#7A5210">“진행” → 생성 시작</text>
+              <text x="585" y="168" text-anchor="middle" font-size="11.5" fill="#7A5210">모든 결과물은 일시중지(PAUSED)</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="step gate">
+        <div class="node">10</div>
+        <div class="card">
+          <span class="tag gate">⚑ 승인 게이트 ②</span>
+          <h2>생성(전부 PAUSED) → 활성화</h2>
+          <p>캠페인·광고세트·광고가 모두 일시중지 상태로 만들어진다. <b>“활성화해줘”라고 별도로 말해야만</b> 과금이 시작된다. 계획서 승인은 활성화 승인이 아니다.</p>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="step">
+        <div class="node">11</div>
+        <div class="card">
+          <h2>리포트 주기 설정</h2>
+          <p>최종 계획안을 파일로 남기고, 성과 리포트를 정해진 주기(권장: 3일차 → 7일차 → 이후 주 1회)로 보내도록 반복 작업을 등록한다.</p>
+        </div>
+      </section>
+
+      <!-- download -->
+      <section class="step">
+        <div class="node dl">⇩</div>
+        <div class="card dl-card">
+          <span class="tag dl">스킬 파일</span>
+          <h2>이 스킬 다운로드</h2>
+          <p>SKILL.md 원본이 GitHub 저장소에 올라와 있다. 그대로 받아서 스킬 폴더에 넣으면 바로 쓸 수 있다.</p>
+          <a class="dl-link" href="https://github.com/kind-neoguri/artifacts/tree/main/skills" target="_blank" rel="noopener">
+            <span class="dl-icon">⇩</span>
+            <span>
+              <span class="dl-title">meta-ads-initiator 스킬 받기</span>
+              <span class="dl-url">github.com/kind-neoguri/artifacts/skills</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fnote">
+      <b>함께 도는 스킬</b> — 2단계에서 <code>niche-research</code>(기능 비교 매트릭스), 3단계에서 <code>creative-generator</code>(경쟁사 소재 분석 → Higgsfield 생성)가 자동 호출된다. 셋을 각각 단독으로 써도 되지만, 가장 매끄러운 경로는 <code>meta-ads-initiator</code>로 진입해 시작 질문 두 개로 나머지를 끌어오는 것이다.
+    </div>
+    <p><b>meta-ads-initiator</b> · Cowork Skill 사용 가이드</p>
+  </div>
+</footer>
+
+<script>
+  // gentle scroll reveal, respects reduced-motion
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cards = document.querySelectorAll('.step .card');
+    if(reduce || !('IntersectionObserver' in window)){ return; }
+    cards.forEach(function(c){ c.style.opacity=0; c.style.transform='translateY(14px)'; c.style.transition='opacity .5s ease, transform .5s ease'; });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.style.opacity=1; e.target.style.transform='none'; io.unobserve(e.target);} });
+    },{threshold:.12});
+    cards.forEach(function(c){ io.observe(c); });
+  })();
+</script>
