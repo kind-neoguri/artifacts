@@ -1,0 +1,317 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>creative-generator 사용 가이드</title>
+<style>
+  :root{
+    --ink:#141A2E; --ink-soft:#3B4356; --mute:#727B8E;
+    --paper:#EDF0F6; --card:#FFFFFF; --line:#D9DEE9; --line-soft:#E9EDF4;
+    --indigo:#3A2FE3; --indigo-ink:#2A1FB0; --indigo-soft:#ECEAFD;
+    --amber:#D98A20; --amber-ink:#9A5E0E; --amber-soft:#FBEED6;
+    --go:#1E9E6A; --go-soft:#DCF3E8;
+    --sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); line-height:1.6}
+  .wrap{max-width:860px; margin:0 auto; padding:0 22px}
+
+  header{background:var(--ink); color:#EAECF3; padding:60px 0 50px; position:relative; overflow:hidden}
+  header::after{content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 68px);
+    pointer-events:none}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:#8E9BD6; margin:0 0 18px}
+  h1{font-size:clamp(32px,6.6vw,54px); line-height:1.02; margin:0 0 18px; font-weight:760; letter-spacing:-.02em}
+  h1 .accent{color:#A79CFF}
+  .thesis{max-width:620px; font-size:clamp(15px,2.3vw,17.5px); color:#C4CADD; margin:0}
+
+  .legend{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:-24px auto 0; position:relative; z-index:2}
+  .lg{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+    box-shadow:0 6px 22px rgba(20,26,46,.07)}
+  .lg .gl{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+    border-radius:7px; font-size:14px; margin-bottom:8px}
+  .lg .t{font-family:var(--mono); font-size:11.5px; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--mute); display:block; margin-bottom:2px}
+  .lg .d{font-size:13px; color:var(--ink-soft); line-height:1.45}
+  .gl.link{background:var(--indigo-soft); color:var(--indigo-ink)}
+  .gl.think{background:var(--indigo-soft); color:var(--indigo-ink)}
+  .gl.gate{background:var(--amber-soft); color:var(--amber-ink)}
+
+  main{padding:44px 0 20px}
+  .steps{position:relative}
+  .steps::before{content:""; position:absolute; left:23px; top:8px; bottom:8px; width:2px; background:var(--line)}
+  @media(max-width:620px){.steps::before{left:17px}}
+
+  .step{position:relative; padding:0 0 30px 66px}
+  @media(max-width:620px){.step{padding-left:52px}}
+  .node{position:absolute; left:0; top:0; width:48px; height:48px; border-radius:12px; background:var(--card);
+    border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:600; font-size:17px; color:var(--ink); z-index:1}
+  @media(max-width:620px){.node{width:36px; height:36px; font-size:14px; border-radius:10px}}
+  .step.key .node{border-color:var(--indigo); color:var(--indigo-ink); background:var(--indigo-soft)}
+  .step.gate .node{border-color:var(--amber); color:var(--amber-ink); background:var(--amber-soft)}
+  .node.dl{border-color:var(--go); color:var(--go); background:var(--go-soft); font-size:19px}
+
+  .dl-card{border-color:#BFE6D3; background:linear-gradient(180deg,#fff, #FAFEFC)}
+  .tag.dl{color:#177A52; background:var(--go-soft); border-color:#BFE6D3}
+  .dl-link{display:flex; align-items:center; gap:14px; margin-top:14px; padding:14px 16px;
+    border:1.5px solid var(--go); border-radius:12px; background:#fff; text-decoration:none;
+    transition:background .15s ease, transform .15s ease}
+  .dl-link:hover{background:var(--go-soft); transform:translateY(-1px)}
+  .dl-icon{display:flex; align-items:center; justify-content:center; width:34px; height:34px;
+    border-radius:9px; background:var(--go-soft); color:#177A52; font-size:16px; flex:none}
+  .dl-title{display:block; font-size:14.5px; font-weight:700; color:var(--ink)}
+  .dl-url{display:block; font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-top:3px; word-break:break-all}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px;
+    box-shadow:0 2px 10px rgba(20,26,46,.04); transition:transform .18s ease, box-shadow .18s ease}
+  .card:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(20,26,46,.09)}
+  .tag{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    padding:3px 8px; border-radius:999px; display:inline-block; margin-bottom:10px; border:1px solid transparent}
+  .tag.link{color:var(--indigo-ink); background:var(--indigo-soft); border-color:#D6D1FA}
+  .tag.think{color:var(--indigo-ink); background:var(--indigo-soft); border-color:#D6D1FA}
+  .tag.gate{color:var(--amber-ink); background:var(--amber-soft); border-color:#F1DCB0}
+  .step h2{font-size:19px; margin:2px 0 8px; letter-spacing:-.01em; font-weight:680}
+  .step p{margin:0; color:var(--ink-soft); font-size:15px}
+  .step p + p{margin-top:9px}
+  .step ul{margin:10px 0 0; padding-left:19px; color:var(--ink-soft); font-size:14.5px}
+  .step li + li{margin-top:5px}
+  .step .note{margin-top:11px; font-family:var(--mono); font-size:12.5px; color:var(--ink);
+    background:#F4F6FB; border:1px dashed var(--line); border-radius:9px; padding:9px 12px}
+
+  .figure{margin:16px 0 2px; border:1px solid var(--line-soft); border-radius:12px; background:#FAFBFE;
+    padding:14px 14px 8px; overflow:hidden}
+  .figure svg{display:block; width:100%; height:auto}
+  svg text{font-family:var(--sans)}
+  .s-lab{font-family:var(--mono); font-size:11px; letter-spacing:.04em; fill:var(--mute)}
+
+  footer{border-top:1px solid var(--line); margin-top:24px; padding:30px 0 60px}
+  footer .wrap{color:var(--mute); font-size:13px}
+  footer .fnote{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    margin-bottom:16px; color:var(--ink-soft); font-size:14px; line-height:1.6}
+  footer code{font-family:var(--mono); background:#EEF0F6; padding:1px 6px; border-radius:5px;
+    font-size:12.5px; color:var(--indigo-ink)}
+  .kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--mute); margin:6px 0 16px}
+
+  a{color:var(--indigo-ink)}
+  :focus-visible{outline:2.5px solid var(--indigo); outline-offset:2px; border-radius:4px}
+  code{font-family:var(--mono)}
+  @media(prefers-reduced-motion:reduce){.card{transition:none}}
+  @media print{
+    body{background:#fff} header{background:#fff; color:#000} header::after{display:none}
+    h1{color:#000} h1 .accent{color:#000} .thesis{color:#333} .card{box-shadow:none} .card:hover{transform:none}
+  }
+</style>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Cowork Skill · 사용 가이드</p>
+    <h1>creative-<span class="accent">generator</span></h1>
+    <p class="thesis">경쟁사 광고를 베끼지 않고 해부한다. 왜 스크롤을 멈추게 하는지 6개 축으로 원리를 뽑아
+      우리 서비스 언어로 다시 짜고, Higgsfield로 새 소재를 생성한다.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="legend">
+    <div class="lg"><span class="gl link">⟳</span><span class="t">스킬 연동</span>
+      <span class="d">다른 스킬을 부르거나 결과를 넘기는 지점 · 1·2단계</span></div>
+    <div class="lg"><span class="gl think">◈</span><span class="t">원리 분석</span>
+      <span class="d">예쁘다/별로다가 아니라 왜 그런지를 짚는 지점 · 3단계</span></div>
+    <div class="lg"><span class="gl gate">⚑</span><span class="t">크레딧 게이트</span>
+      <span class="d">돈(크레딧)이 나가기 전 확인이 필요한 지점 · 4단계</span></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="kicker">The flow</p>
+    <div class="steps">
+
+      <!-- 1 -->
+      <section class="step key">
+        <div class="node">1</div>
+        <div class="card">
+          <span class="tag link">⟳ 스킬 연동</span>
+          <h2>경쟁사 브랜드 파악</h2>
+          <p><b>niche-research를 먼저 돌린 맥락이면</b> 거기서 도출된 경쟁사 목록을 그대로 가져와 다시 묻지 않는다. 그런 맥락이 없으면 여기서 브랜드를 1곳 이상 확인한다 — 우리 서비스와 실제로 경쟁하고, 광고를 돌리고 있을 법한 곳.</p>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="step key">
+        <div class="node">2</div>
+        <div class="card">
+          <span class="tag link">⟳ 스킬 연동 · competitor-ads 호출</span>
+          <h2>소재 수집 + 선택</h2>
+          <p><code>competitor-ads</code> 스킬로 경쟁사의 유료 광고 소재를 수집하고, 후보를 정리해 제시한다 — 썸네일·집행 지속기간·변형 개수·한 줄 특징.</p>
+          <p><b>선택은 사용자가 한다.</b> "이게 나아 보인다"까지만 의견을 주고 임의로 고르지 않는다.</p>
+          <div class="note">참고: 광고 라이브러리엔 CPA·CTR·ROAS가 없다. 30일+ 오래 돌고 변형 많은 광고 = "성과 검증됐을 가능성 큰" 후보로 다룬다는 점만 고지.</div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="step">
+        <div class="node">3</div>
+        <div class="card">
+          <span class="tag think">◈ 원리 분석</span>
+          <h2>선택한 광고의 6축 HTML 분석</h2>
+          <p>선택된 광고의 <b>이미지 소재</b>를 카피 구조·컬러 팔레트·레이아웃/세이프존·심리 기제·CTA·우리 서비스 적용 아이디어, 6개 축으로 해부해 HTML 리포트로 만든다. 이 리포트가 4단계 생성 프롬프트의 근거가 된다.</p>
+          <div class="figure" role="img" aria-label="선택된 광고 이미지를 중심에 두고 카피 구조, 컬러 팔레트, 레이아웃/세이프존, 심리 기제, CTA, 적용 아이디어 6개 축이 뻗어나가며 HTML 리포트로 모이는 다이어그램">
+            <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 z" fill="#3A2FE3"/>
+                </marker>
+              </defs>
+              <!-- spokes -->
+              <g stroke="#D9DEE9" stroke-width="1.6">
+                <line x1="220" y1="225" x2="220" y2="98"/>
+                <line x1="220" y1="225" x2="337" y2="163"/>
+                <line x1="220" y1="225" x2="337" y2="287"/>
+                <line x1="220" y1="225" x2="220" y2="352"/>
+                <line x1="220" y1="225" x2="103" y2="287"/>
+                <line x1="220" y1="225" x2="103" y2="163"/>
+              </g>
+              <!-- center -->
+              <circle cx="220" cy="225" r="52" fill="#141A2E"/>
+              <text x="220" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EAECF3">선택된</text>
+              <text x="220" y="235" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EAECF3">광고 소재</text>
+              <!-- 6 nodes -->
+              <g font-size="11.5" font-weight="700" fill="#2A1FB0">
+                <rect x="168" y="70" width="104" height="42" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="220" y="88" text-anchor="middle">카피 구조</text>
+                <text x="220" y="103" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">헤드라인·후킹 패턴</text>
+
+                <rect x="335" y="140" width="118" height="42" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="394" y="158" text-anchor="middle">컬러 팔레트</text>
+                <text x="394" y="173" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">주색·강조색 HEX</text>
+
+                <rect x="335" y="264" width="134" height="46" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="402" y="284" text-anchor="middle">레이아웃/세이프존</text>
+                <text x="402" y="300" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">시선 흐름·여백</text>
+
+                <rect x="168" y="338" width="104" height="42" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="220" y="356" text-anchor="middle">심리 기제</text>
+                <text x="220" y="371" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">희소성·사회적증거</text>
+
+                <rect x="0" y="264" width="94" height="42" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="47" y="282" text-anchor="middle">CTA</text>
+                <text x="47" y="297" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">문구·위치·긴급성</text>
+
+                <rect x="0" y="140" width="94" height="42" rx="10" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.4"/>
+                <text x="47" y="158" text-anchor="middle">적용 아이디어</text>
+                <text x="47" y="173" text-anchor="middle" font-size="9.5" font-weight="500" fill="#3B4356">우리 서비스로 이식</text>
+              </g>
+              <!-- arrow to report -->
+              <path d="M462,240 C500,255 500,255 540,265" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#a1)"/>
+              <rect x="548" y="228" width="140" height="78" rx="12" fill="#fff" stroke="#141A2E" stroke-width="1.5"/>
+              <text x="618" y="252" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141A2E">HTML 리포트</text>
+              <text x="618" y="270" text-anchor="middle" font-size="10.5" fill="#727B8E">6축 분석 + 컬러 스와치</text>
+              <text x="618" y="288" text-anchor="middle" font-size="10" fill="#3A2FE3" font-weight="700">→ 4단계 프롬프트 근거</text>
+              <text x="350" y="430" text-anchor="middle" class="s-lab">로고·상표는 이식하지 않음 — 이식하는 건 구조·원리뿐</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="step gate">
+        <div class="node">4</div>
+        <div class="card">
+          <span class="tag gate">⚑ 크레딧 게이트</span>
+          <h2>Higgsfield MCP로 소재 자동 생성</h2>
+          <p>6축 분석에서 뽑은 <b>레이아웃 논리·컬러 팔레트·심리 기제·CTA 배치</b>를 프롬프트에 녹여 생성한다. 카피 문구는 다음 단계에서 확정되므로 여기선 <b>이미지 구성·톤·컬러 중심</b>으로 만들고, 카피 들어갈 세이프존은 비워둔다.</p>
+          <ul>
+            <li><b>아스펙트비</b> — 어떤 규격이 필요한지 먼저 확인 (1:1 피드용, 9:16 스토리·릴스용 등)</li>
+            <li><b>베리에이션 개수</b> — 규격당 몇 개를 뽑을지 확인</li>
+            <li>규격이 여럿이면 <code>generate_image_batch</code>로 병렬 생성</li>
+          </ul>
+          <div class="figure" role="img" aria-label="6축 분석 요약이 크레딧 확인 게이트를 거쳐 Higgsfield 생성 엔진으로 들어가고, 1대1 세 개와 9대16 세 개의 이미지 배리에이션으로 출력되는 다이어그램">
+            <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 z" fill="#727B8E"/>
+                </marker>
+                <marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 z" fill="#3A2FE3"/>
+                </marker>
+              </defs>
+              <!-- input -->
+              <rect x="10" y="92" width="150" height="76" rx="12" fill="#fff" stroke="#D9DEE9" stroke-width="1.4"/>
+              <text x="85" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141A2E">6축 분석 요약</text>
+              <text x="85" y="132" text-anchor="middle" font-size="10" fill="#3B4356">레이아웃 · 컬러 · 심리기제</text>
+              <text x="85" y="147" text-anchor="middle" font-size="10" fill="#3B4356">CTA 배치 (카피는 제외)</text>
+              <text x="85" y="162" text-anchor="middle" font-size="9.5" fill="#727B8E">세이프존은 비움</text>
+              <path d="M160,130 C182,130 182,130 202,130" fill="none" stroke="#727B8E" stroke-width="1.8" marker-end="url(#a2)"/>
+
+              <!-- credit gate -->
+              <rect x="210" y="72" width="168" height="116" rx="13" fill="#FBEED6" stroke="#D98A20" stroke-width="1.8"/>
+              <g transform="translate(294,104)">
+                <rect x="-18" y="4" width="36" height="26" rx="5" fill="#fff" stroke="#9A5E0E" stroke-width="1.7"/>
+                <path d="M-10,4 v-7 a10,10 0 0 1 20,0 v7" fill="none" stroke="#9A5E0E" stroke-width="1.7"/>
+                <circle cx="0" cy="17" r="3" fill="#9A5E0E"/>
+              </g>
+              <text x="294" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="#9A5E0E">⚑ 크레딧 확인</text>
+              <text x="294" y="167" text-anchor="middle" font-size="10" fill="#7A5210">개수 × 예상 크레딧</text>
+              <text x="294" y="182" text-anchor="middle" font-size="10" fill="#7A5210">확인 후 진행</text>
+              <path d="M378,130 C400,130 400,130 420,130" fill="none" stroke="#3A2FE3" stroke-width="2" marker-end="url(#a3)"/>
+
+              <!-- engine -->
+              <rect x="428" y="92" width="150" height="76" rx="12" fill="#ECEAFD" stroke="#3A2FE3" stroke-width="1.8"/>
+              <text x="503" y="120" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2A1FB0">Higgsfield</text>
+              <text x="503" y="137" text-anchor="middle" font-size="10.5" fill="#3B4356">generate_image_batch</text>
+              <text x="503" y="153" text-anchor="middle" font-size="9.5" fill="#727B8E">규격별 병렬 생성</text>
+
+              <!-- outputs -->
+              <path d="M578,112 C600,90 600,90 620,72" fill="none" stroke="#3A2FE3" stroke-width="1.8" marker-end="url(#a3)"/>
+              <path d="M578,148 C600,170 600,170 620,188" fill="none" stroke="#3A2FE3" stroke-width="1.8" marker-end="url(#a3)"/>
+
+              <text x="672" y="16" text-anchor="middle" class="s-lab">1:1 × 3</text>
+              <rect x="628" y="24" width="34" height="34" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <rect x="638" y="34" width="34" height="34" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <rect x="648" y="44" width="34" height="34" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.6"/>
+
+              <text x="672" y="206" text-anchor="middle" class="s-lab">9:16 × 3</text>
+              <rect x="630" y="150" width="24" height="42" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <rect x="640" y="158" width="24" height="42" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.4"/>
+              <rect x="650" y="166" width="24" height="42" rx="4" fill="#fff" stroke="#141A2E" stroke-width="1.6"/>
+
+              <text x="360" y="230" text-anchor="middle" class="s-lab">레퍼런스를 태우려면 경쟁사 원본이 아니라 우리 톤/무드보드만 사용</text>
+            </svg>
+          </div>
+          <p>생성 후 결과를 모아 보여주고, 사용자가 마음에 드는 것을 고른다.</p>
+        </div>
+      </section>
+
+      <!-- download -->
+      <section class="step">
+        <div class="node dl">⇩</div>
+        <div class="card dl-card">
+          <span class="tag dl">스킬 파일</span>
+          <h2>이 스킬 다운로드</h2>
+          <p>SKILL.md 원본이 GitHub 저장소에 올라와 있다. 그대로 받아서 스킬 폴더에 넣으면 바로 쓸 수 있다.</p>
+          <a class="dl-link" href="https://github.com/kind-neoguri/artifacts/tree/main/skills/creative-generator" target="_blank" rel="noopener">
+            <span class="dl-icon">⇩</span>
+            <span>
+              <span class="dl-title">creative-generator 스킬 받기</span>
+              <span class="dl-url">github.com/kind-neoguri/artifacts/skills/creative-generator</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fnote">
+      <b>지켜야 할 선</b> — 경쟁사 소재의 로고·상표·저작 이미지를 복제하지 않는다. 이식하는 건 <b>구조와 원리</b>(레이아웃 논리, 설득 기제, 컬러 대비 전략)이지 특정 브랜드의 자산이 아니다. 생성 프롬프트에도 경쟁사 브랜드명·로고를 넣지 않는다.
+    </div>
+    <p><b>creative-generator</b> · Cowork Skill 사용 가이드</p>
+  </div>
+</footer>
