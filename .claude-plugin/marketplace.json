@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "kind-neoguri",
+  "description": "Meta 광고 리서치·소재 생성·캠페인 개시 스킬 모음",
+  "owner": {
+    "name": "kind-neoguri"
+  },
+  "plugins": [
+    {
+      "name": "meta-ads-skills",
+      "description": "경쟁사 광고 분석(competitor-ads), 시장조사(niche-research), 광고 소재 자동 생성(creative-generator), Meta 캠페인 개시(meta-ads-initiator) 스킬 4종",
+      "source": "./",
+      "category": "marketing"
+    }
+  ]
+}
