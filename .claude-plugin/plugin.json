@@ -1,0 +1,11 @@
+{
+  "name": "meta-ads-skills",
+  "version": "1.0.0",
+  "description": "경쟁사 광고 분석·시장조사·광고 소재 자동 생성·Meta 캠페인 개시 스킬 4종",
+  "author": {
+    "name": "kind-neoguri"
+  },
+  "homepage": "https://kind-neoguri.github.io/artifacts/",
+  "repository": "https://github.com/kind-neoguri/artifacts",
+  "keywords": ["meta-ads", "marketing", "creative", "competitor-research"]
+}
